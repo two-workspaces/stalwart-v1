@@ -41,6 +41,13 @@ Stalwart keeps its entire state in two places: `/etc/stalwart` holds the pointer
 
 **OAuth clients:** Stalwart 1.0 refuses clients it doesn't know. A webmail or other app signing in with OAuth needs a client under Directory → OAuth Clients that lists every scope the app asks for, or sign-in fails with `invalid_scope`. The [JMAP Webmail template](https://railway.com/deploy/stalwart-webmail?referralCode=sLjDXb) needs mail, contacts, calendars, files and security.
 
+**Upgrading to 1.2.3 (from 1.2.1 or earlier):** mail, accounts and settings carry over, and the role permissions need nothing new. Three things to check:
+- Update the spam filter rules once, so the new QR-code tags are scored: run a Spam filter maintenance task of type "Update rules" in the admin, or `curl -u "$STALWART_RECOVERY_ADMIN" -H 'Content-Type: application/json' -d '{"using":["urn:ietf:params:jmap:core","urn:stalwart:jmap"],"methodCalls":[["x:Task/set",{"create":{"t1":{"@type":"SpamFilterMaintenance","maintenanceType":"updateRules"}}},"0"]]}' https://<your-domain>/jmap/`.
+- SMTP relay routes that sign in with `authUsername` and `authSecret` lose those credentials: enter them again under the route's new `auth` setting.
+- `archiveDeletedItemsFor` is now `archiveDeletedEmailsFor` and covers email only. Stored settings are kept, but any JSON config or script that sets the old name must use the new one.
+
+From 1.2.2 the log shows a warning at every start that `STALWART_RECOVERY_ADMIN` is set outside recovery mode. This template uses that variable as the admin sign-in, so the warning is expected. If you protect the admin with two-factor authentication, create a separate administrator account and remove the variable, because it bypasses two-factor.
+
 **Upgrading to 1.2:** nothing to do. Mail rules, junk e-mail lists, calendar settings and Exchange need permissions that the default roles on an existing server don't have, so the first boot on 1.2 adds them once, together with the passkey permissions from 1.1.0 if they're still missing, and fetches the WebUI 2.1 its new pages need. Custom roles aren't changed, and a permission listed in a role's disabled permissions is never added. Exchange stays off until you enable it.
 
 **Upgrading to 1.1.0:** passkeys need new permissions that the default roles on an existing server don't have. To use passkeys, add the variable `STALWART_UPDATE_ROLE_PERMISSIONS=true`, let the service restart once, then remove it. Everything else works without that step.
