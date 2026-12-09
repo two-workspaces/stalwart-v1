@@ -41,6 +41,13 @@ Stalwart keeps its entire state in two places: `/etc/stalwart` holds the pointer
 
 **OAuth clients:** Stalwart 1.0 refuses clients it doesn't know. A webmail or other app signing in with OAuth needs a client under Directory → OAuth Clients that lists every scope the app asks for, or sign-in fails with `invalid_scope`. The [JMAP Webmail template](https://railway.com/deploy/stalwart-webmail?referralCode=sLjDXb) needs mail, contacts, calendars, files and security.
 
+**Upgrading to 1.2.4:** nothing to do. Mail, accounts and settings carry over. The first boot adds the new branding and messaging gateway permissions to the Administrator role once and fetches WebUI 2.2, which the new Branding page needs. Custom roles aren't changed. What you may notice:
+- A server first deployed between 7 and 9 December 2026 has no web admin (`/admin` answers 404), because the WebUI released on 7 December needs Stalwart 1.2.4. This update brings the admin back.
+- Settings are now migrated at startup, and the log says `Configuration migrated from version 0 to 1` once.
+- Custom calendar templates (`emailTemplate`, the alarm `template` and `httpRsvpTemplate`) are removed. Invitation and alarm emails and the RSVP page use the built-in templates with your branding, set under Settings → Branding.
+- Logos set on tenants, domains or in the Enterprise settings move to the branding settings by themselves.
+- Alerts: `emailAlert` is now `channel`. Existing email alerts keep working, but any JSON config or script that sets the old name must use the new one.
+
 **Upgrading to 1.2.3 (from 1.2.1 or earlier):** mail, accounts and settings carry over, and the role permissions need nothing new. Three things to check:
 - Update the spam filter rules once, so the new QR-code tags are scored: run a Spam filter maintenance task of type "Update rules" in the admin, or `curl -u "$STALWART_RECOVERY_ADMIN" -H 'Content-Type: application/json' -d '{"using":["urn:ietf:params:jmap:core","urn:stalwart:jmap"],"methodCalls":[["x:Task/set",{"create":{"t1":{"@type":"SpamFilterMaintenance","maintenanceType":"updateRules"}}},"0"]]}' https://<your-domain>/jmap/`.
 - SMTP relay routes that sign in with `authUsername` and `authSecret` lose those credentials: enter them again under the route's new `auth` setting.
