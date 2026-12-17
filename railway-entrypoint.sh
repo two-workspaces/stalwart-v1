@@ -62,8 +62,8 @@ first_boot_setup() {
 marker=/etc/stalwart/.stalwart-v1-store
 # These two names change whenever a release adds permissions or needs a newer
 # WebUI, so a store that already ran the step for an earlier release runs it again.
-roles_marker=/etc/stalwart/.role-permissions-1.2.4
-webui_marker=/etc/stalwart/.webui-2.2
+roles_marker=/etc/stalwart/.role-permissions-1.3
+webui_marker=/etc/stalwart/.webui-2.3
 if [ ! -s /etc/stalwart/config.json ]; then
   # A fresh store gets the current default roles and the current WebUI already.
   touch "$marker" "$roles_marker" "$webui_marker"
@@ -80,8 +80,9 @@ fi
 
 # Stalwart releases add permissions that default roles made by an earlier version
 # lack (1.2: mail rules, junk e-mail lists, calendar settings, Exchange; 1.2.4:
-# branding and messaging gateways for the Administrator role), and their new pages
-# need a newer WebUI (2.2 for 1.2.4), while a stored WebUI bundle is only fetched
+# branding and messaging gateways for the Administrator role; 1.3: booking pages,
+# meeting polls and video providers), and their new pages need a newer WebUI
+# (2.2 for 1.2.4, 2.3 for 1.3), while a stored WebUI bundle is only fetched
 # again after 90 days.
 # Do both once on a store from an earlier version. STALWART_UPDATE_ROLE_PERMISSIONS
 # only adds permissions a default role lacks and skips any in its disabledPermissions,
@@ -97,11 +98,11 @@ upgrade_after_start() {
   done
   if [ ! -e "$roles_marker" ]; then
     touch "$roles_marker"
-    echo "railway-entrypoint: added Stalwart 1.2.4's new permissions to the default roles"
+    echo "railway-entrypoint: added Stalwart 1.3's new permissions to the default roles"
   fi
   if [ ! -e "$webui_marker" ]; then
     if [ -z "$STALWART_RECOVERY_ADMIN" ]; then
-      echo "railway-entrypoint: to get WebUI 2.2, run Management > Actions > Update applications in the admin" >&2
+      echo "railway-entrypoint: to get WebUI 2.3, run Management > Actions > Update applications in the admin" >&2
       touch "$webui_marker"
       return
     fi
@@ -111,7 +112,7 @@ upgrade_after_start() {
     case "$response" in
       *'"created":{"a1"'*)
         touch "$webui_marker"
-        echo "railway-entrypoint: updated the WebUI for Stalwart 1.2.4" ;;
+        echo "railway-entrypoint: updated the WebUI for Stalwart 1.3" ;;
       *) echo "railway-entrypoint: WebUI update failed, will retry on the next boot: $response" >&2 ;;
     esac
   fi

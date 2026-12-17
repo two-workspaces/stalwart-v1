@@ -41,6 +41,12 @@ Stalwart keeps its entire state in two places: `/etc/stalwart` holds the pointer
 
 **OAuth clients:** Stalwart 1.0 refuses clients it doesn't know. A webmail or other app signing in with OAuth needs a client under Directory → OAuth Clients that lists every scope the app asks for, or sign-in fails with `invalid_scope`. The [JMAP Webmail template](https://railway.com/deploy/stalwart-webmail?referralCode=sLjDXb) needs mail, contacts, calendars, files and security.
 
+**Upgrading to 1.3.1:** nothing to do. Mail, accounts and settings carry over. 1.3.0 and 1.3.1 fix 18 security advisories, among them outbound mail to MTA-STS domains that skipped certificate checks and spoofed `From` addresses passing DMARC. The first boot adds the booking page, meeting poll and video provider permissions to the default roles once and fetches WebUI 2.3, which their pages need. Custom roles aren't changed. What you may notice:
+- Public booking, poll, video and RSVP pages are served under `/book`, `/poll`, `/video` and `/rsvp` on your domain.
+- RSVP links in invitations sent before 1.3 keep working until they expire (90 days by default).
+- An OpenID Connect directory no longer has the `trustedProvider` setting. If your identity provider sits on a private address, list its host name or address under the `tenantTrustedDestinations` system setting.
+- Events now allow up to 100 attendees by default (was 20), unless you set `maxAttendees` yourself.
+
 **Upgrading to 1.2.4:** nothing to do. Mail, accounts and settings carry over. The first boot adds the new branding and messaging gateway permissions to the Administrator role once and fetches WebUI 2.2, which the new Branding page needs. Custom roles aren't changed. What you may notice:
 - A server first deployed between 7 and 9 December 2026 has no web admin (`/admin` answers 404), because the WebUI released on 7 December needs Stalwart 1.2.4. This update brings the admin back.
 - Settings are now migrated at startup, and the log says `Configuration migrated from version 0 to 1` once.
